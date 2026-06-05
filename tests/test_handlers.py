@@ -23,15 +23,10 @@ class TestHandlers(unittest.TestCase):
         self.assertEqual(create_connection("db.internal", "5432"), "db.internal:5432")
         self.assertEqual(create_connection(" cache.internal ", " 11211 "), "cache.internal:11211")
 
-    def test_create_connection_omitted_port_uses_default_and_may_fail(
+    def test_create_connection_omitted_port_uses_default(
         self,
     ) -> None:
-        # Matches Sentry: ValueError: invalid port number: '9abc' until the default
-        # in handlers.py is a valid numeric string (e.g. "9443").
-        with self.assertRaisesRegex(
-            ValueError, r"invalid port number: '9abc'"
-        ):
-            create_connection("any-host")
+        self.assertEqual(create_connection("any-host"), "any-host:9443")
 
 
 if __name__ == "__main__":
