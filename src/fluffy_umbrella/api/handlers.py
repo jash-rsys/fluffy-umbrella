@@ -1,16 +1,11 @@
 """Connection helpers used when building upstream client URLs (demo / RCA fixture).
 
-This file intentionally matches the Sentry sample in
-``scripts/agent_resources/root_cause_analysis/fixtures/sample_sentry_issue.json``:
-a bad default service port is parsed and raises ``ValueError: invalid port number: '9abc'``,
-until the default is corrected.
+This file builds connection strings for the Sentry RCA sample service.
 """
 
 from __future__ import annotations
 
-# BUG: intended for local development with TLS offloader on 9443, but a bad edit left a
-# non-numeric value. Replaces with "9443" or "443" (or read from a validated env var).
-_DEFAULT_SERVICE_PORT = "9abc"
+_DEFAULT_SERVICE_PORT = "9443"
 
 
 def _parse_port_string(raw: str) -> int:
@@ -26,8 +21,7 @@ def _parse_port_string(raw: str) -> int:
 def create_connection(host: str, port: str | None = None) -> str:
     """Build ``host:port`` for a downstream connection.
 
-    If ``port`` is omitted, uses the process default. That default is currently invalid,
-    so calls like ``create_connection("cache.internal")`` fail in production.
+    If ``port`` is omitted, uses the process default.
     """
     chosen = port if port is not None else _DEFAULT_SERVICE_PORT
     p = _parse_port_string(chosen)
@@ -35,4 +29,3 @@ def create_connection(host: str, port: str | None = None) -> str:
     if not h:
         raise ValueError("host must be non-empty")
     return f"{h}:{p}"
-
